@@ -1,5 +1,5 @@
 import { streamText, stepCountIs, convertToModelMessages } from 'ai'
-import { createOpenAI } from '@ai-sdk/openai'
+import { google } from '@ai-sdk/google'
 import { retrieve, buildContext, buildSystemPrompt, extractSources } from '@/lib/rag'
 import { screenInput, scanOutput } from '@/lib/privacy'
 import { CHAT_MODEL } from '@/lib/constants'
@@ -10,12 +10,7 @@ import type { SourceCitation } from '@/types'
 import type { UIMessage } from 'ai'
 
 
-const _openrouter = createOpenAI({
-  baseURL: 'https://openrouter.ai/api/v1',
-  apiKey: process.env.OPENROUTER_API_KEY!,
-})
-// Use .chat() explicitly — OpenRouter only supports /v1/chat/completions, not the Responses API
-const openrouterModel = _openrouter.chat(CHAT_MODEL)
+const geminiModel = google(CHAT_MODEL)
 
 export const oracleTools = {
   metabase_search_cards: metabaseSearchCards,
@@ -117,7 +112,7 @@ export async function runOracle(input: OracleInput): Promise<OracleStreamResult>
   }
 
   const streamResult = streamText({
-    model: openrouterModel,
+    model: geminiModel,
     system: systemPrompt,
     messages: coreMessages,
     tools: oracleTools,
